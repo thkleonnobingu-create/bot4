@@ -14,12 +14,12 @@ import traceback
 # --- MONGODB DRIVER ---
 import motor.motor_asyncio
 
-# --- KEEP ALIVE (ĐÃ TẮT - BẬT LẠI NẾU TREO TRÊN REPLIT) ---
-# try:
-#     from keep_alive import keep_alive
-#     keep_alive()
-# except ImportError:
-#     pass
+# --- KEEP ALIVE (ĐÃ BẬT LẠI CHO RENDER) ---
+try:
+    from keep_alive import keep_alive
+    keep_alive()
+except ImportError:
+    pass
 
 # --- 1. CẤU HÌNH & KẾT NỐI DB ---
 load_dotenv()
@@ -119,11 +119,11 @@ async def get_roblox_avatar(username):
     async with aiohttp.ClientSession() as session:
         try:
             payload = {"usernames": [username], "excludeBannedUsers": True}
-            async with session.post("[https://users.roblox.com/v1/usernames/users](https://users.roblox.com/v1/usernames/users)", json=payload) as resp:
+            async with session.post("https://users.roblox.com/v1/usernames/users", json=payload) as resp:
                 data = await resp.json()
                 if not data['data']: return None
                 user_id = data['data'][0]['id']
-            thumb_url = f"[https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=](https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=){user_id}&size=420x420&format=Png&isCircular=false"
+            thumb_url = f"https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds={user_id}&size=420x420&format=Png&isCircular=false"
             async with session.get(thumb_url) as resp:
                 data = await resp.json()
                 image_url = data['data'][0]['imageUrl']
@@ -271,7 +271,8 @@ def generate_stats_card(username, display_name, guild_name, stats_dict, feat_tex
         with io.BytesIO() as image_binary:
             base_img.save(image_binary, 'PNG')
             image_binary.seek(0)
-            return image_binary.read()
+            # FIX: Trả về 2 giá trị (bytes, None) để khớp với code gọi
+            return image_binary.read(), None
             
     except Exception as e:
         traceback.print_exc()
@@ -317,6 +318,7 @@ def generate_war_card(guild_name, guild_icon_bytes, enemy_name, enemy_icon_bytes
         with io.BytesIO() as image_binary:
             base_img.save(image_binary, 'PNG')
             image_binary.seek(0)
+            # FIX: Trả về 2 giá trị (bytes, None) để khớp với code gọi
             return image_binary.read(), None
 
     except Exception as e:
@@ -517,12 +519,14 @@ async def on_ready():
     # LOAD EXTENSIONS (MUSIC & TOPPLAYER)
     loaded_cogs = []
     try:
+        # Load Music Cog (Nếu chưa load)
         if "music_cog" not in bot.extensions:
             await bot.load_extension("music_cog")
             loaded_cogs.append("Music")
     except Exception as e: print(f"❌ Music Cog error: {e}")
 
     try:
+        # Load TopPlayer Cog (Nếu chưa load)
         if "topplayer_cog" not in bot.extensions:
             await bot.load_extension("topplayer_cog")
             loaded_cogs.append("TopPlayer")
