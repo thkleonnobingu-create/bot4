@@ -271,7 +271,7 @@ def generate_stats_card(username, display_name, guild_name, stats_dict, feat_tex
         with io.BytesIO() as image_binary:
             base_img.save(image_binary, 'PNG')
             image_binary.seek(0)
-            # FIX: Trả về 2 giá trị (bytes, None) để khớp với code gọi
+            # FIX: Trả về tuple (data, None) để khớp với code gọi
             return image_binary.read(), None
             
     except Exception as e:
@@ -318,7 +318,7 @@ def generate_war_card(guild_name, guild_icon_bytes, enemy_name, enemy_icon_bytes
         with io.BytesIO() as image_binary:
             base_img.save(image_binary, 'PNG')
             image_binary.seek(0)
-            # FIX: Trả về 2 giá trị (bytes, None) để khớp với code gọi
+            # FIX: Trả về tuple (data, None) để khớp với code gọi
             return image_binary.read(), None
 
     except Exception as e:
